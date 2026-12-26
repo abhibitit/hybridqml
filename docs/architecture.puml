@@ -1,0 +1,78 @@
+@startdot
+digraph HybridQMLArchitecture {
+  graph [
+    rankdir=TB,
+    dpi=200,
+    bgcolor="white",
+    fontname="Helvetica",
+    fontsize=12,
+    labelloc="t",
+    label="Hybrid QML classification demo: shared split, separate models, honest comparison"
+  ];
+
+  node [
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#F5F8FC",
+    color="#53657D",
+    fontname="Helvetica",
+    fontsize=10,
+    margin="0.16,0.10"
+  ];
+
+  edge [
+    color="#53657D",
+    fontname="Helvetica",
+    fontsize=9,
+    arrowsize=0.7
+  ];
+
+  subgraph cluster_data {
+    label="Shared deterministic experiment data";
+    color="#8BA5C2";
+    style="rounded";
+
+    data [label="Synthetic binary\nclassification data"];
+    split [label="Stratified train/test split\n(shared by both models)"];
+    data -> split;
+  }
+
+  subgraph cluster_classical {
+    label="Classical baseline";
+    color="#8BA5C2";
+    style="rounded";
+
+    baseline_prep [label="Fit StandardScaler\non training rows"];
+    baseline [label="Logistic regression"];
+    baseline_score [label="Held-out\nprobabilities"];
+    baseline_prep -> baseline -> baseline_score;
+  }
+
+  subgraph cluster_hybrid {
+    label="Hybrid QML model (PennyLane + PyTorch)";
+    color="#9A8AB8";
+    style="rounded";
+
+    q_prep [label="Fit angle scaler\non training rows"];
+    q_encode [label="Angle embedding\n(4 features / qubits)"];
+    q_circuit [label="Trainable variational\nquantum circuit"];
+    q_simulator [label="PennyLane default.qubit\nanalytic simulator", fillcolor="#EEE9F7"];
+    q_measure [label="Pauli-Z\nmeasurements"];
+    q_update [label="Classical linear head,\nloss and optimizer"];
+    q_result [label="Held-out\nprobabilities"];
+
+    q_prep -> q_encode -> q_circuit -> q_simulator -> q_measure -> q_update -> q_result;
+    q_update -> q_circuit [label="updated parameters", style="dashed", constraint=false];
+  }
+
+  split -> baseline_prep [label="train rows"];
+  split -> q_prep [label="train rows"];
+  split -> metrics [label="test labels", style="dotted"];
+  baseline_score -> metrics;
+  q_result -> metrics;
+
+  metrics [label="Shared held-out evaluation\naccuracy, precision, recall,\nF1, ROC AUC, measured times", shape=box];
+  comparison [label="Compare results\n(no advantage claim)", fillcolor="#FFF8E8", color="#B69B58"];
+  metrics -> comparison;
+}
+@enddot
