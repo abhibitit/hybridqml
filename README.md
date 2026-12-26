@@ -94,8 +94,6 @@ The installed console script is also available as `.venv/bin/hybrid-qml-demo`.
 
 ![Hybrid QML workflow](docs/architecture.png)
 
-The diagram source is in [`docs/architecture.puml`](docs/architecture.puml).
-
 ## Credit
 
 The hybrid pattern (angle encoding, trainable circuit, classical output layer)
